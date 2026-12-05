@@ -3,6 +3,7 @@ title: "Dear 17-Year-Old Me"
 date: 2020-08-15T06:54:58+00:00
 draft: false
 description: "A letter across time about innocence, depression, and the person survival created."
+mood: "Tender"
 contentWarnings: ["depression"]
 tags: ["reflections", "mental health"]
 form: "letter"

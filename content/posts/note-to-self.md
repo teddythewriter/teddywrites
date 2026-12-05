@@ -3,6 +3,7 @@ title: "Note to Self"
 date: 2025-01-26T00:00:00+00:00
 draft: false
 description: "A reflection on love, inaction, responsibility, and the moments that quietly reshape a life."
+mood: "Wistful"
 tags: ["relationships", "reflections"]
 form: "letter"
 line: "The magic of life is that you never truly realize when you've fallen in love—or when you've fallen out of it."

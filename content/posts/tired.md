@@ -3,6 +3,7 @@ title: "Tired"
 date: 2023-02-23T00:00:00+00:00
 draft: false
 description: "A weary note about creative silence, lost closeness, and wishing the timing had been different."
+mood: "Weary"
 tags: ["mental health", "relationships"]
 form: "letter"
 line: "And now, I'm one less soulmate in my life."

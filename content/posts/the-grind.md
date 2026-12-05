@@ -3,6 +3,7 @@ title: "The Grind"
 date: 2020-10-26T11:55:36+00:00
 draft: false
 description: "A direct argument for choosing the difficult work of living when giving up feels easier."
+mood: "Defiant"
 contentWarnings: ["suicide"]
 tags: ["mental health", "reflections"]
 form: "fragment"

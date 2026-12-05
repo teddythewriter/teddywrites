@@ -3,6 +3,8 @@ title: "Dear Stranger, I died."
 date: 2026-09-06T00:00:00+05:30
 draft: false
 description: "A letter about heartbreak, losing a version of yourself, and finding clarity in the aftermath."
+featured: true
+mood: "Aching"
 tags: ["reflections", "relationships"]
 form: "letter"
 line: "After I died, I had to collect my pieces and go to work the next day, answer emails, smile at people, pretend my chest wasn’t a demolition site."

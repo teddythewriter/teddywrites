@@ -3,6 +3,7 @@ title: "Eternal Dance of Life"
 date: 2025-02-02T00:00:00+00:00
 draft: false
 description: "A return to familiar love, familiar fear, and the cycle of breaking all over again."
+mood: "Aching"
 tags: ["relationships", "mental health", "reflections"]
 form: "letter"
 line: "You're like the moon, Calm, alluring, untouchable. And I'll fall for you all over again, knowing exactly how it ends."

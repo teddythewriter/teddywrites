@@ -3,6 +3,7 @@ title: "Dwyane on the Dance Floor"
 date: 2022-09-01T00:00:00+00:00
 draft: false
 description: "A wounded man meets the end of a long game of violence with one final, bitter laugh."
+mood: "Bitter"
 contentWarnings: ["stabbing", "death"]
 tags: ["short fiction"]
 form: "fragment"

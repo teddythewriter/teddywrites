@@ -3,6 +3,7 @@ title: "Old Self"
 date: 2024-09-27T00:00:00+00:00
 draft: false
 description: "A skeptical look at nostalgia for the person we claim we used to be."
+mood: "Wry"
 tags: ["reflections", "mental health"]
 form: "letter"
 line: "I've always wanted to ask them whether they even remembered who they used to be."

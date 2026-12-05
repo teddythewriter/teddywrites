@@ -3,6 +3,7 @@ title: "Guess What!"
 date: 2014-03-02T07:43:05+00:00
 draft: false
 description: "An early meditation on dependence, failure, and learning to survive without comforting illusions."
+mood: "Bleak"
 tags: ["reflections", "relationships"]
 form: "fragment"
 line: "This is a battlefield for you to survive. Cheers!"

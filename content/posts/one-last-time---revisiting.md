@@ -3,6 +3,7 @@ title: "One Last Time — Revisiting"
 date: 2025-05-08T00:00:00+00:00
 draft: false
 description: "A return to broken promises, lost love, and notes once written for a shared future."
+mood: "Aching"
 tags: ["relationships", "reflections"]
 form: "letter"
 line: "Wake-up notes to an Unicorn, I named it. I wanted her to wake up and read one of my notes everyday."

@@ -3,6 +3,7 @@ title: "Returning to Blogging"
 date: 2018-03-14T06:24:00+00:00
 draft: false
 description: "A frustrated return to writing after depression, silence, and years of unfinished drafts."
+mood: "Weary"
 contentWarnings: ["depression"]
 tags: ["writing", "mental health"]
 form: "fragment"

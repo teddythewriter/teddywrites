@@ -3,6 +3,7 @@ title: "Me, but Not Me"
 date: 2019-11-29T18:28:51+00:00
 draft: false
 description: "Looking back at old writing and confronting the stranger who seems to have written it."
+mood: "Wistful"
 tags: ["writing", "reflections"]
 form: "fragment"
 line: "Everytime i read my words, i see someone else other than me."

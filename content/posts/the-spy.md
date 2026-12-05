@@ -3,6 +3,7 @@ title: "The Spy"
 date: 2022-09-06T00:00:00+00:00
 draft: false
 description: "A frightened newcomer receives a dangerous assignment from a boss who trusts no one."
+mood: "Tense"
 contentWarnings: ["threats of violence"]
 tags: ["short fiction"]
 form: "story"

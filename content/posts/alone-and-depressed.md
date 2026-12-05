@@ -3,6 +3,7 @@ title: "Alone and Depressed"
 date: 2020-08-18T16:15:14+00:00
 draft: false
 description: "A raw fragment about isolation, invisible pain, and struggling to survive yourself."
+mood: "Raw"
 contentWarnings: ["depression"]
 tags: ["mental health", "reflections"]
 form: "letter"

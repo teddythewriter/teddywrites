@@ -3,6 +3,7 @@ title: "All the Time Between Us — Part 2"
 date: 2026-10-07T00:00:00+05:30
 draft: false
 description: "Someone remembers a small printing shop, a blue folder, and a morning they saw differently."
+mood: "Wistful"
 tags: ["short fiction", "relationships"]
 form: "story"
 seriesPage: "/series/all-the-time-between-us"

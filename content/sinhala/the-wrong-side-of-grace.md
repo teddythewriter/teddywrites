@@ -6,6 +6,7 @@ type: posts
 storyLanguage: si
 form: "story"
 description: "ඔෆිස් එකක කතාවක්."
+mood: "Tense"
 tags: ["short fiction", "thriller"]
 images: ["images/stories/the-wrong-side-of-grace.png"]
 line: "මලගෙයක් කියන්නේ මහ අමුතු තැනක්."

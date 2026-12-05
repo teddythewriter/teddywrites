@@ -3,6 +3,7 @@ title: "All the Time Between Us — Part 3"
 date: 2026-11-16T00:00:00+05:30
 draft: false
 description: "Someone wanted to show a shortcut and a bookstore."
+mood: "Wistful"
 tags: ["short fiction", "relationships"]
 form: "story"
 seriesPage: "/series/all-the-time-between-us"

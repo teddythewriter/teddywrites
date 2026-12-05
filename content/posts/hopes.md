@@ -3,6 +3,7 @@ title: "Hopes"
 date: 2018-08-11T16:35:35+00:00
 draft: false
 description: "A restless reflection on time, uncertainty, and trying to find direction before hope runs out."
+mood: "Restless"
 tags: ["mental health", "reflections"]
 form: "fragment"
 line: "Tick tock, Tick tock time's running out. Every breath i take seems like it's the last one."

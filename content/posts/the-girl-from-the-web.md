@@ -3,6 +3,7 @@ title: "The Girl from the Web"
 date: 2018-11-01T16:40:18+00:00
 draft: false
 description: "An online connection with a guarded stranger becomes a puzzle neither distance nor darkness can simplify."
+mood: "Uneasy"
 tags: ["relationships", "short fiction"]
 form: "fragment"
 images:

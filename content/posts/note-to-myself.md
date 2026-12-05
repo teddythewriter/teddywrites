@@ -3,6 +3,7 @@ title: "Note to Myself"
 date: 2018-08-05T20:25:50+00:00
 draft: false
 description: "A writer traces the distance between loving words and becoming unable to write them."
+mood: "Hollow"
 tags: ["writing", "mental health"]
 form: "fragment"
 line: "So if you're reading this teddy, don't give up on writing. That's where your heart lies."

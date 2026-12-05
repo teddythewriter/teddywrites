@@ -3,6 +3,7 @@ title: "Walls"
 date: 2025-02-12T00:00:00+00:00
 draft: false
 description: "Leaving a damaging relationship does not end the fear it taught you to carry."
+mood: "Haunted"
 tags: ["relationships", "mental health"]
 form: "letter"
 line: "Do you know what's not fair? It's when you leave a bad relationship and you are the one who's left suffering."

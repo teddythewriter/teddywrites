@@ -3,6 +3,7 @@ title: "Writing, Depression and Curses"
 date: 2020-08-15T07:02:33+00:00
 draft: false
 description: "A writer considers how depression shaped the work—and how writing became a way to survive it."
+mood: "Raw"
 contentWarnings: ["depression"]
 tags: ["writing", "mental health"]
 form: "letter"

@@ -3,6 +3,7 @@ title: "Writer’s Block"
 date: 2018-08-06T15:43:30+00:00
 draft: false
 description: "A candid note about lost drafts, vanishing motivation, and the frustration of wanting to write."
+mood: "Weary"
 tags: ["writing", "mental health"]
 form: "fragment"
 line: "once in a blue moon i write something mind blowing that makes me flip out and ask myself did i do that?"

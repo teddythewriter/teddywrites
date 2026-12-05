@@ -3,6 +3,7 @@ title: "Repetitive Motions"
 date: 2018-09-20T20:49:45+00:00
 draft: false
 description: "A blunt examination of a relationship that keeps returning to the same painful pattern."
+mood: "Weary"
 tags: ["relationships", "reflections"]
 form: "letter"
 line: "only specialty i ever had was being an ultimate saboteur of relationships. i was a genius at it."

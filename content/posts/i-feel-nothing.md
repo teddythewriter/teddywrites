@@ -3,6 +3,7 @@ title: "I Feel Nothing"
 date: 2020-08-29T23:10:34+00:00
 draft: false
 description: "A writer questions whether romantic words can mean anything when the feeling behind them has gone."
+mood: "Hollow"
 tags: ["writing", "mental health"]
 form: "letter"
 line: "I can write thousands of stories filled with cheap romance and yet feel nothing of it."

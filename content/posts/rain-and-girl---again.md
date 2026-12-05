@@ -3,6 +3,7 @@ title: "Rain and the Girl — Again"
 date: 2022-10-20T00:00:00+00:00
 draft: false
 description: "An unexpected shower brings back the memory of a girl and an unfinished connection."
+mood: "Wistful"
 tags: ["short fiction", "relationships"]
 form: "story"
 images:

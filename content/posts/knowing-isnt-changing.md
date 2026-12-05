@@ -3,6 +3,7 @@ title: "Knowing Isn't Changing"
 date: 2026-12-03T00:00:00+00:00
 draft: false
 description: "Self-awareness, the same old mistakes, and a life spent preparing instead of living."
+mood: "Weary"
 tags: ["reflections"]
 form: "letter"
 images:

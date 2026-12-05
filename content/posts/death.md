@@ -3,6 +3,7 @@ title: "Death"
 date: 2022-11-09T00:00:00+00:00
 draft: false
 description: "A dead narrator watches time carry his family, friendships, and memory beyond the grave."
+mood: "Haunted"
 contentWarnings: ["death", "post-mortem imagery"]
 tags: ["short fiction", "grief"]
 form: "story"

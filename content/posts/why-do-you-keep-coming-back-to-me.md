@@ -3,6 +3,7 @@ title: "Why Do You Keep Coming Back to Me?"
 date: 2018-11-13T19:49:14+00:00
 draft: false
 description: "A confrontation strips away the difference between love, pity, and the need for validation."
+mood: "Bitter"
 tags: ["short fiction", "relationships"]
 form: "fragment"
 images:

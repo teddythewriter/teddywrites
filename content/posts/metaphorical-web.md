@@ -3,6 +3,7 @@ title: "Metaphorical Web"
 date: 2022-12-15T00:00:00+00:00
 draft: false
 description: "A self-made web of validation and constraint becomes both prison and comfort."
+mood: "Uneasy"
 tags: ["mental health", "reflections"]
 form: "fragment"
 line: "The web looks nice when an occasional compliment hangs off of it like a dew drop."

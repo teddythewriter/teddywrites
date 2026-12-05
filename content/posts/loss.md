@@ -3,6 +3,7 @@ title: "Loss"
 date: 2022-11-04T00:00:00+00:00
 draft: false
 description: "A dying man and the woman beside him confront love, memory, and an ending neither can stop."
+mood: "Aching"
 contentWarnings: ["death", "blood"]
 tags: ["short fiction", "grief", "relationships"]
 form: "fragment"

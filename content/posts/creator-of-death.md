@@ -3,6 +3,7 @@ title: "Creator of Death"
 date: 2022-12-16T00:00:00+00:00
 draft: false
 description: "A scientist confronts what his artificial children may become—and who intends to own them."
+mood: "Uneasy"
 contentWarnings: ["violence"]
 tags: ["short fiction", "speculative fiction"]
 form: "story"

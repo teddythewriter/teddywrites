@@ -3,6 +3,7 @@ title: "The Girl on the Train"
 date: 2020-10-02T21:33:25+00:00
 draft: false
 description: "A boy's silent attraction follows him into adulthood, preserved by routine and possibility."
+mood: "Wistful"
 tags: ["reflections", "relationships"]
 form: "letter"
 line: "Just the fact of her existence in that hour i spent on train was everything to me."
