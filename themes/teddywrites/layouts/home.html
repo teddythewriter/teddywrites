@@ -43,9 +43,10 @@
             <div class="panel-serial">
               <p class="marked-label">Now serialising · Part {{ $latest.Params.part }}</p>
               <a class="panel-title" href="{{ $serial.RelPermalink }}">{{ $serial.Title }}</a>
+              {{- with $serial.Description }}<p class="panel-hook">{{ . }}</p>{{ end }}
               <p class="panel-links">
                 <a href="{{ $first.RelPermalink }}">Start at Part {{ $first.Params.part }}</a>
-                {{- if gt (len .) 1 }}<a href="{{ $latest.RelPermalink }}">Continue with Part {{ $latest.Params.part }}</a>{{ end }}
+                {{- if gt (len .) 1 }}<a href="{{ $latest.RelPermalink }}">Latest: Part {{ $latest.Params.part }}</a>{{ end }}
               </p>
             </div>
             {{- end }}
@@ -55,7 +56,7 @@
               <p class="panel-heading">Start here</p>
               <ul>
                 {{- range $index, $story := . }}
-                <li><a href="{{ .RelPermalink }}"><span class="tone-label {{ index $tones (mod $index 3) }}">{{ with .Params.mood }}{{ . }} · {{ end }}{{ .Date.Format "2006" }}</span><span>{{ .Title }}</span></a></li>
+                <li><a href="{{ .RelPermalink }}"><span class="tone-label {{ index $tones (mod $index 3) }}">{{ with .Params.mood | default (index (.Params.tags | default (slice "")) 0) }}{{ . | title }} · {{ end }}{{ .ReadingTime }} min</span><span>{{ .Title }}</span></a></li>
                 {{- end }}
               </ul>
             </div>

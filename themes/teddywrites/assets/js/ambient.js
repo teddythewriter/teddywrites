@@ -5,18 +5,22 @@
   const button = player.querySelector('button');
   const volume = player.querySelector('input');
   const status = player.querySelector('[role="status"]');
+  const level = player.querySelector('.ambient-level');
   const key = 'teddywrites-rain';
   let wanted = false;
   let saved = {};
   try { saved = JSON.parse(sessionStorage.getItem(key)) || {}; } catch (_) {}
   audio.volume = Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume)) : .2;
   volume.value = Math.round(audio.volume * 100);
-  volume.setAttribute('aria-valuetext', `${volume.value} percent`);
   const persist = () => {
     try { sessionStorage.setItem(key, JSON.stringify({ playing: wanted, volume: audio.volume })); } catch (_) {}
   };
   const render = () => {
-    const label = audio.paused ? 'Play rain' : 'Pause rain';
+    const muted = Number(volume.value) === 0;
+    volume.setAttribute('aria-valuetext', muted ? 'muted' : `${volume.value} percent`);
+    level.textContent = muted ? 'muted' : `${volume.value}%`;
+    player.classList.toggle('is-muted', muted);
+    const label = audio.paused ? 'Play rain' : muted ? 'Pause rain (muted)' : 'Pause rain';
     button.setAttribute('aria-label', label);
     button.title = label;
     button.setAttribute('aria-pressed', String(!audio.paused));
@@ -41,7 +45,7 @@
   });
   volume.addEventListener('input', () => {
     audio.volume = Number(volume.value) / 100;
-    volume.setAttribute('aria-valuetext', `${volume.value} percent`);
+    render();
     persist();
   });
   audio.addEventListener('play', render);

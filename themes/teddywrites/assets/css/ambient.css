@@ -5,5 +5,15 @@
 .ambient-controls { display: none; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-strong); border-radius: 6px; color: var(--meta); background: var(--band); }
 .ambient-player.is-playing .ambient-controls, .ambient-player:hover .ambient-controls, .ambient-player:focus-within .ambient-controls { display: flex; }
 .ambient-controls input { width: 75px; min-height: 44px; accent-color: var(--accent); }
+.ambient-level { min-width: 5ch; color: var(--text); font-variant-numeric: tabular-nums; }
+/* Playing: the drops fall gently. Muted: a slash through the cloud, and the readout says so. */
+.ambient-mute { display: none; }
+.ambient-player.is-muted .ambient-mute { display: inline; }
+.ambient-player.is-muted .ambient-drops { opacity: .35; }
+.ambient-player.is-muted .ambient-toggle { border-style: dashed; color: var(--meta); }
+.ambient-player.is-muted .ambient-level { color: var(--meta); }
+.ambient-player.is-playing:not(.is-muted) .ambient-drops { animation: ambient-fall 1.6s ease-in-out infinite; }
+@keyframes ambient-fall { 0%, 100% { transform: translateY(-1px); opacity: .6; } 50% { transform: translateY(1px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ambient-drops { animation: none !important; } }
 .ambient-credit { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
 @media print { .ambient-player { display: none !important; } }
