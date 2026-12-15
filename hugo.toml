@@ -1,4 +1,4 @@
-baseURL = "https://teddythewriter.github.io/teddywrites/"
+baseURL = "https://teddywrites.win/"
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = true
 theme = "teddywrites"
@@ -113,3 +113,7 @@ enableEmoji = true
   [[module.mounts]]
     source = "static/images"
     target = "assets/images"
+
+# Reader responses (reactions + private notes). Remove this block to turn it off.
+[params.responses]
+  endpoint = "https://responses.teddywrites.win"

@@ -288,3 +288,21 @@ body.is-home { display: flex; flex-direction: column; min-height: 100vh; min-hei
 @media (prefers-reduced-motion: reduce) { .drift span, .ink-word, .rise { animation: none !important; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 @media print { .site-header, .site-footer, .next-card, .related-writing, .story-pagination { display: none; } body { color: #000; background: #fff; } }
+
+/* Reader responses */
+.reader-responses { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 14px; }
+.reader-responses-heading { margin: 0; font-style: italic; }
+.reader-reactions .pill { background: none; color: var(--text); font: inherit; cursor: pointer; }
+.reader-reactions .pill[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.reader-reactions .pill:disabled { cursor: default; }
+.reader-reactions .pill:disabled:not([aria-pressed="true"]) { opacity: .55; }
+.reader-responses-status, .reader-responses-count { margin: 0; color: var(--meta); font-family: var(--mono); font-size: 13px; }
+.reader-responses-status:empty, .reader-responses-count:empty { display: none; }
+.reader-note summary { cursor: pointer; color: var(--meta); font-family: var(--mono); font-size: 13px; }
+.reader-note summary:hover { color: var(--accent); }
+.reader-note-form { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; font-family: var(--mono); font-size: 13px; }
+.reader-note-form textarea, .reader-note-form input { width: 100%; box-sizing: border-box; padding: 10px 12px; color: var(--text); background: var(--card); border: 1px solid var(--rule-strong); border-radius: 6px; font-family: var(--serif); font-size: 17px; }
+.reader-note-form textarea { resize: vertical; min-height: 120px; }
+.reader-note-form .pill { align-self: flex-start; background: none; color: var(--text); font: inherit; cursor: pointer; }
+.reader-note-trap { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; }
+@media print { .reader-responses { display: none; } }

@@ -44,10 +44,14 @@ jobs:
       - name: Check homepage hero
         run: python scripts/check_home.py public
 
+      # The site lives at teddywrites.win; GitHub Pages only forwards old links there.
+      - name: Build forwarding stubs for the old address
+        run: python scripts/redirect_stubs.py public public-gh https://teddywrites.win
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./public
+          path: ./public-gh
 
   deploy:
     environment:
