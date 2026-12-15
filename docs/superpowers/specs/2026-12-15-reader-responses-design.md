@@ -1,7 +1,7 @@
 # Reader responses: design
 
 Date: 2026-12-15
-Status: approved in conversation (approach and design), pending review of this write-up
+Status: approved (Sinhala labels dropped at review; English labels everywhere)
 
 ## Intent
 
@@ -14,7 +14,7 @@ Let readers respond to a story without turning the site into a comment section. 
 
 - Works on every entry page (stories, fragments, letters, serial chapters, Sinhala stories). Section index pages don't get it.
 - No accounts, logins or third-party trackers.
-- The labels appear in the page's language: Sinhala on `storyLanguage: si` pages, English elsewhere.
+- Labels are English on every page, Sinhala stories included (Teddy's call).
 - Teddy can read notes in one private place.
 - The site stays fast and readable without JavaScript. Without it the block doesn't appear.
 
@@ -46,7 +46,6 @@ At the end of the story, after the tags and before "related":
 - Tapping a reaction highlights it, sends it and disables the row ("Thank you."). Each browser can react once per story, and the choice is remembered in localStorage.
 - Counts show only when a story has **3 or more** reactions in total, as "N readers". Per-button counts are never shown.
 - "Write to Teddy" expands a textarea (max 1000 characters), an optional "Name or how to reach you" field (max 120 characters) and a Send button. After sending: "Sent. Thank you for reading."
-- Sinhala labels: "මේක හිතේ නැවතුණාද?", "හිතේ නැවතුණා", "දැනුණා", "හිතන්න හැදුවා", "ටෙඩීට ලියන්න". These are draft labels for Teddy to correct.
 
 ## Approaches considered
 
