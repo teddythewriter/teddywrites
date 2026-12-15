@@ -120,11 +120,32 @@
   - **Run it against the real Worker locally:** start the Worker with a small Node server that wraps `fetch` around `makeD1()`, and serve `public/`. Then use Playwright to click a reaction and send a note, and check the "Thank you." and "Sent. Thank you for reading." text.
 - [ ] **Step 5: Commit** with `git commit -am "site: reader responses block"`. Leave the endpoint commented out in `hugo.toml`.
 
+### Task 5: teddywrites.win + email alerts (repo side)
+
+**Files:** Modify `worker/src/index.js`, `worker/wrangler.toml`, `worker/test/routes.test.mjs`, `hugo.toml`, `.github/workflows/hugo.yaml`. Create `scripts/redirect_stubs.py` and `scripts/redirect_stubs.test.py`.
+
+**Interfaces:**
+- `export default { fetch(request, env, ctx) }`, where `ctx.waitUntil(promise)` is used for the email. `env` gains `EMAIL` (`{ send({from,to,subject,text,html}) }`), `NOTIFY_TO` and `NOTIFY_FROM` (default `"notes@teddywrites.win"`).
+- `export function noteEmail({page, body, contact}, {from, to}) -> {from, to, subject, text, html}`. The subject is `New note on ${page}`. The link is `https://teddywrites.win${page}`. The html is fully escaped.
+- `scripts/redirect_stubs.py SRC DEST BASE`. For every `index.html` and `404.html` under SRC, it writes a stub at the same relative path under DEST. Each stub holds `<link rel="canonical" href="BASE/path">`, `<meta http-equiv="refresh" content="0; url=BASE/path">`, `<meta name="robots" content="noindex">` and a plain link.
+
+- [ ] **Step 1: Failing tests.**
+  - The routes test checks that a valid note with a fake `EMAIL` + `NOTIFY_TO` calls `send` once, to NOTIFY_TO from `notes@teddywrites.win`, with the escaped body in the html.
+  - If `send` throws, the note request still gets 200 and the row is stored.
+  - Without `NOTIFY_TO`, `send` is never called.
+  - A honeypot note never triggers `send`.
+  - An `https://teddywrites.win` origin is echoed in CORS.
+  - `redirect_stubs` tests: `index.html` at `en/sinhala/x/` gives a stub with canonical `https://teddywrites.win/en/sinhala/x/`. Root `index.html` gives canonical `https://teddywrites.win/`.
+- [ ] **Step 2:** Run `npm --prefix worker test` and `python3 scripts/redirect_stubs.test.py`. Expected: FAIL.
+- [ ] **Step 3:** Implement. Set `baseURL = "https://teddywrites.win/"`. The workflow builds the site, runs both checks, then builds stubs into `public-gh/` and uploads that. In wrangler.toml: `routes = [{ pattern = "responses.teddywrites.win", custom_domain = true }]`, `[[send_email]] name = "EMAIL"`, and `[vars] NOTIFY_FROM = "notes@teddywrites.win"`.
+- [ ] **Step 4:** All tests pass. A Hugo build plus both check scripts pass. Stubs build from it without error.
+- [ ] **Step 5:** Commit.
+
 ### Task 4: Deploy (needs Teddy's go-ahead first)
 
 - [ ] **Step 1: Ask Teddy before creating anything on Cloudflare.**
 - [ ] **Step 2:** Create the D1 database `teddywrites-responses` via the Cloudflare API, apply `schema.sql`, and put the real `database_id` in `wrangler.toml`.
-- [ ] **Step 3:** Upload the Worker `teddywrites-responses` with the D1 binding `DB` and a random `SALT` secret, then enable its workers.dev route.
-- [ ] **Step 4:** Teddy sets `INBOX_PASSWORD` in the Cloudflare dashboard (Workers → teddywrites-responses → Settings → Variables and secrets), so the password never passes through chat. Check that `/inbox` returns 503 before it's set and 401 after.
+- [ ] **Step 3:** Enable Email Sending for `teddywrites.win`. Upload the Worker `teddywrites-responses` with the bindings `DB`, `EMAIL` (send_email), `NOTIFY_FROM` and a random `SALT` secret. Attach the custom domain `responses.teddywrites.win`. Attach `teddywrites.win` to the Pages project `teddywrites`.
+- [ ] **Step 4:** Teddy sets `INBOX_PASSWORD` and `NOTIFY_TO` in the Cloudflare dashboard (Workers → teddywrites-responses → Settings → Variables and secrets), so the password never passes through chat. Check that `/inbox` returns 503 before it's set and 401 after.
 - [ ] **Step 5: Smoke test against the live Worker.** `GET /reactions?page=/en/` returns `{"total":0}`, and an OPTIONS request from the github.io origin echoes ACAO.
 - [ ] **Step 6:** Set `[params.responses] endpoint` in `hugo.toml` to the live URL, rebuild, run both check scripts, commit and push, and open a PR.

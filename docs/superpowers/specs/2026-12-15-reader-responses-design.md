@@ -71,3 +71,12 @@ At the end of the story, after the tags and before "related":
 - Exact styling, matched to the existing story footer and pills.
 - Where the Worker's error responses show up in the UI: a quiet "Couldn't send, try again." is enough.
 - Tests: Worker logic with plain Node tests (`node --test`), in the same style as `scripts/opening-line.test.mjs`.
+
+## Addendum (2026-12-15): teddywrites.win and email alerts
+
+Teddy bought `teddywrites.win` through Cloudflare Registrar (the zone is active on the account) and approved both of these:
+
+- **The site moves to `https://teddywrites.win/`.** `baseURL` changes to the new domain, and the domain is attached to the existing Cloudflare Pages project. The GitHub Pages deploy becomes a forwarding copy: every page there is a stub with a canonical link and an instant redirect to the same path on teddywrites.win. Old links keep working and nothing is listed twice. *(Builder's call: a redirect rather than a second full copy, because a full copy built with a root `baseURL` would break its asset paths under `/teddywrites/`.)*
+- **The Worker moves to `https://responses.teddywrites.win`** (a Workers custom domain). `https://teddywrites.win` is added to the CORS allowlist. Inbox links point to `https://teddywrites.win<page>`.
+- **Email alerts.** After a note is stored, the Worker sends Teddy a plain-text and HTML email through the Email Service binding (`env.EMAIL.send`), from `notes@teddywrites.win`. The subject is `New note on <page>`. The email holds the page link, the contact (if any) and the note. The recipient address is the `NOTIFY_TO` secret, set in the dashboard, so Teddy's address never goes into the repo. The email is sent after the note is saved, in `ctx.waitUntil`. If sending fails, the reader still sees success and the note stays in the inbox. If `EMAIL` or `NOTIFY_TO` is missing, no email is sent.
+- Non-goal update: email is now in scope. Everything else is unchanged.
