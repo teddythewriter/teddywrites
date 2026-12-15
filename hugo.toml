@@ -114,6 +114,6 @@ enableEmoji = true
     source = "static/images"
     target = "assets/images"
 
-# Reader responses (reactions + private notes). Set to the Worker URL to turn on.
-# [params.responses]
-#   endpoint = ""
+# Reader responses (reactions + private notes). Remove this block to turn it off.
+[params.responses]
+  endpoint = "https://responses.teddywrites.win"
