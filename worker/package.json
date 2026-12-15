@@ -1,0 +1,6 @@
+{
+  "name": "teddywrites-responses",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --no-warnings=ExperimentalWarning --test test/*.test.mjs" }
+}
