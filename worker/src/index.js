@@ -70,3 +70,119 @@ function timingSafeEqual(a, b) {
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
+
+const NOTES_PER_DAY = 5;
+const SHOW_TOTAL_FROM = 3;
+
+function json(data, status, origin) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders(origin) },
+  });
+}
+
+async function readJson(request) {
+  try {
+    const data = await request.json();
+    return data && typeof data === "object" ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+async function readerHash(request, env) {
+  const ip = request.headers.get("CF-Connecting-IP") ?? "0.0.0.0";
+  return ipDayHash(ip, env.SALT ?? "", new Date());
+}
+
+async function getReactions(url, env, origin) {
+  const page = url.searchParams.get("page");
+  if (!validPage(page)) return json({ error: "bad page" }, 400, origin);
+  const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM reactions WHERE page = ?").bind(page).first();
+  const n = Number(row?.n ?? 0);
+  return json({ total: n >= SHOW_TOTAL_FROM ? n : 0 }, 200, origin);
+}
+
+async function postReaction(request, env, origin) {
+  const data = await readJson(request);
+  if (!data || !validPage(data.page) || !REACTIONS.includes(data.reaction)) {
+    return json({ error: "bad request" }, 400, origin);
+  }
+  const hash = await readerHash(request, env);
+  const result = await env.DB.prepare(
+    "INSERT INTO reactions (page, reaction, ip_day_hash) VALUES (?, ?, ?) ON CONFLICT (page, ip_day_hash) DO NOTHING",
+  ).bind(data.page, data.reaction, hash).run();
+  if (result.meta.changes === 0) return json({ ok: true, duplicate: true }, 200, origin);
+  return json({ ok: true }, 200, origin);
+}
+
+async function postNote(request, env, origin) {
+  const data = await readJson(request);
+  if (!data || !validPage(data.page)) return json({ error: "bad request" }, 400, origin);
+  if (data.website) return json({ ok: true }, 200, origin);
+  const note = validateNote(data);
+  if (!note.ok) return json({ error: "bad request" }, 400, origin);
+  const hash = await readerHash(request, env);
+  const sent = await env.DB.prepare("SELECT COUNT(*) AS n FROM notes WHERE ip_day_hash = ?").bind(hash).first();
+  if (Number(sent?.n ?? 0) >= NOTES_PER_DAY) return json({ error: "too many" }, 429, origin);
+  await env.DB.prepare("INSERT INTO notes (page, body, contact, ip_day_hash) VALUES (?, ?, ?, ?)")
+    .bind(data.page, note.body, note.contact, hash).run();
+  return json({ ok: true }, 200, origin);
+}
+
+function inboxGate(request, env) {
+  if (!env.INBOX_PASSWORD) return new Response("Inbox password is not set.", { status: 503 });
+  if (!checkBasicAuth(request.headers.get("Authorization"), env.INBOX_PASSWORD)) {
+    return new Response("Sign in to read notes.", {
+      status: 401,
+      headers: { "WWW-Authenticate": 'Basic realm="teddywrites inbox", charset="UTF-8"' },
+    });
+  }
+  return null;
+}
+
+async function inbox(env) {
+  const { results } = await env.DB.prepare(
+    "SELECT id, page, body, contact, created_at FROM notes ORDER BY created_at DESC, id DESC",
+  ).all();
+  const items = results.map((n) => `
+    <article>
+      <p class="meta"><a href="https://teddythewriter.github.io/teddywrites${escapeHtml(n.page)}">${escapeHtml(n.page)}</a> · ${escapeHtml(n.created_at)} UTC${n.contact ? ` · ${escapeHtml(n.contact)}` : ""}</p>
+      <p class="body">${escapeHtml(n.body)}</p>
+      <form method="post" action="/inbox/delete"><input type="hidden" name="id" value="${Number(n.id)}"><button>Delete</button></form>
+    </article>`).join("");
+  const page = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Notes · teddywrites</title>
+<style>body{font:16px/1.6 Georgia,serif;max-width:42rem;margin:2rem auto;padding:0 1rem;color:#222}
+article{border-top:1px solid #ddd;padding:1rem 0}.meta{color:#777;font-size:.85rem;margin:0}.body{white-space:pre-wrap}
+button{font:inherit;font-size:.8rem;background:none;border:1px solid #ccc;padding:.2rem .6rem;cursor:pointer}</style>
+<h1>Notes</h1>${items || "<p>No notes yet.</p>"}</html>`;
+  return new Response(page, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
+async function deleteNote(request, env) {
+  const form = await request.formData();
+  const id = Number(form.get("id"));
+  if (Number.isInteger(id)) await env.DB.prepare("DELETE FROM notes WHERE id = ?").bind(id).run();
+  return new Response(null, { status: 303, headers: { Location: "/inbox" } });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const origin = request.headers.get("Origin");
+    const route = `${request.method} ${url.pathname}`;
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    }
+    switch (route) {
+      case "GET /reactions": return getReactions(url, env, origin);
+      case "POST /reactions": return postReaction(request, env, origin);
+      case "POST /notes": return postNote(request, env, origin);
+      case "GET /inbox": return inboxGate(request, env) ?? inbox(env);
+      case "POST /inbox/delete": return inboxGate(request, env) ?? deleteNote(request, env);
+      default: return new Response("Not found", { status: 404 });
+    }
+  },
+};
