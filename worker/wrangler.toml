@@ -10,7 +10,7 @@ routes = [
 [[d1_databases]]
 binding = "DB"
 database_name = "teddywrites-responses"
-database_id = "SET_AT_DEPLOY"
+database_id = "330cee22-7398-4ba9-bc6b-64d21c93af7c"
 
 [[send_email]]
 name = "EMAIL"
