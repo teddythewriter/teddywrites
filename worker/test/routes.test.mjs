@@ -144,3 +144,60 @@ test("CORS echoes an allowed origin and answers preflight", async () => {
 test("unknown route is 404", async () => {
   assert.equal((await worker.fetch(get("/nope"), env())).status, 404);
 });
+
+function fakeEmail({ fail = false } = {}) {
+  const sent = [];
+  return { sent, async send(msg) { sent.push(msg); if (fail) throw new Error("send failed"); return { messageId: "m1" }; } };
+}
+
+function fakeCtx() {
+  const pending = [];
+  return { pending, waitUntil(p) { pending.push(p); }, settle: () => Promise.allSettled(pending) };
+}
+
+test("a stored note emails Teddy once, escaped", async () => {
+  const EMAIL = fakeEmail();
+  const e = env({ EMAIL, NOTIFY_TO: "teddy@example.com" });
+  const ctx = fakeCtx();
+  const res = await worker.fetch(post("/notes", { page: PAGE, body: "<i>stayed</i>", contact: "R" }), e, ctx);
+  await ctx.settle();
+  assert.equal(res.status, 200);
+  assert.equal(EMAIL.sent.length, 1);
+  const msg = EMAIL.sent[0];
+  assert.equal(msg.to, "teddy@example.com");
+  assert.equal(msg.from, "notes@teddywrites.win");
+  assert.equal(msg.subject, `New note on ${PAGE}`);
+  assert.ok(msg.text.includes("<i>stayed</i>") && msg.text.includes("R"));
+  assert.ok(msg.html.includes("&lt;i&gt;stayed&lt;/i&gt;") && !msg.html.includes("<i>stayed"));
+  assert.ok(msg.html.includes(`https://teddywrites.win${PAGE}`));
+});
+
+test("a failed email still keeps the note and answers 200", async () => {
+  const e = env({ EMAIL: fakeEmail({ fail: true }), NOTIFY_TO: "teddy@example.com" });
+  const ctx = fakeCtx();
+  const res = await worker.fetch(post("/notes", { page: PAGE, body: "hello" }), e, ctx);
+  await ctx.settle();
+  assert.equal(res.status, 200);
+  assert.equal(await count(e, "notes"), 1);
+});
+
+test("no NOTIFY_TO means no email", async () => {
+  const EMAIL = fakeEmail();
+  const ctx = fakeCtx();
+  await worker.fetch(post("/notes", { page: PAGE, body: "hello" }), env({ EMAIL }), ctx);
+  await ctx.settle();
+  assert.equal(EMAIL.sent.length, 0);
+});
+
+test("honeypot never emails", async () => {
+  const EMAIL = fakeEmail();
+  const ctx = fakeCtx();
+  await worker.fetch(post("/notes", { page: PAGE, body: "x", website: "y" }), env({ EMAIL, NOTIFY_TO: "t@example.com" }), ctx);
+  await ctx.settle();
+  assert.equal(EMAIL.sent.length, 0);
+});
+
+test("teddywrites.win is an allowed origin", async () => {
+  const res = await worker.fetch(get(`/reactions?page=${PAGE}`, { Origin: "https://teddywrites.win" }), env());
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"), "https://teddywrites.win");
+});

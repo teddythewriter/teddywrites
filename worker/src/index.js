@@ -2,7 +2,10 @@
 
 export const REACTIONS = Object.freeze(["stayed", "felt", "think"]);
 
+const SITE = "https://teddywrites.win";
+
 const ALLOWED_ORIGINS = new Set([
+  SITE,
   "https://teddythewriter.github.io",
   "https://teddywrites.pages.dev",
   "http://localhost:1313",
@@ -72,6 +75,21 @@ function timingSafeEqual(a, b) {
 }
 
 const NOTES_PER_DAY = 5;
+
+export function noteEmail({ page, body, contact }, { from, to }) {
+  const link = `${SITE}${page}`;
+  const who = contact ? `From: ${contact}\n\n` : "";
+  return {
+    from,
+    to,
+    subject: `New note on ${page}`,
+    text: `${who}${body}\n\n${link}\nAll notes: https://responses.teddywrites.win/inbox\n`,
+    html: `<div style="font:16px/1.6 Georgia,serif;max-width:36rem">`
+      + (contact ? `<p style="color:#777">From: ${escapeHtml(contact)}</p>` : "")
+      + `<p style="white-space:pre-wrap">${escapeHtml(body)}</p>`
+      + `<p><a href="${escapeHtml(link)}">${escapeHtml(page)}</a> · <a href="https://responses.teddywrites.win/inbox">All notes</a></p></div>`,
+  };
+}
 const SHOW_TOTAL_FROM = 3;
 
 function json(data, status, origin) {
@@ -116,7 +134,7 @@ async function postReaction(request, env, origin) {
   return json({ ok: true }, 200, origin);
 }
 
-async function postNote(request, env, origin) {
+async function postNote(request, env, origin, ctx) {
   const data = await readJson(request);
   if (!data || !validPage(data.page)) return json({ error: "bad request" }, 400, origin);
   if (data.website) return json({ ok: true }, 200, origin);
@@ -127,6 +145,16 @@ async function postNote(request, env, origin) {
   if (Number(sent?.n ?? 0) >= NOTES_PER_DAY) return json({ error: "too many" }, 429, origin);
   await env.DB.prepare("INSERT INTO notes (page, body, contact, ip_day_hash) VALUES (?, ?, ?, ?)")
     .bind(data.page, note.body, note.contact, hash).run();
+  if (env.EMAIL && env.NOTIFY_TO) {
+    const message = noteEmail(
+      { page: data.page, body: note.body, contact: note.contact },
+      { from: env.NOTIFY_FROM || "notes@teddywrites.win", to: env.NOTIFY_TO },
+    );
+    // The note is already saved; a failed email must not fail the reader's request.
+    const sending = env.EMAIL.send(message).catch((err) => console.error("note email failed", err?.message));
+    if (ctx?.waitUntil) ctx.waitUntil(sending);
+    else await sending;
+  }
   return json({ ok: true }, 200, origin);
 }
 
@@ -147,7 +175,7 @@ async function inbox(env) {
   ).all();
   const items = results.map((n) => `
     <article>
-      <p class="meta"><a href="https://teddythewriter.github.io/teddywrites${escapeHtml(n.page)}">${escapeHtml(n.page)}</a> · ${escapeHtml(n.created_at)} UTC${n.contact ? ` · ${escapeHtml(n.contact)}` : ""}</p>
+      <p class="meta"><a href="${SITE}${escapeHtml(n.page)}">${escapeHtml(n.page)}</a> · ${escapeHtml(n.created_at)} UTC${n.contact ? ` · ${escapeHtml(n.contact)}` : ""}</p>
       <p class="body">${escapeHtml(n.body)}</p>
       <form method="post" action="/inbox/delete"><input type="hidden" name="id" value="${Number(n.id)}"><button>Delete</button></form>
     </article>`).join("");
@@ -168,7 +196,7 @@ async function deleteNote(request, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin");
     const route = `${request.method} ${url.pathname}`;
@@ -179,7 +207,7 @@ export default {
     switch (route) {
       case "GET /reactions": return getReactions(url, env, origin);
       case "POST /reactions": return postReaction(request, env, origin);
-      case "POST /notes": return postNote(request, env, origin);
+      case "POST /notes": return postNote(request, env, origin, ctx);
       case "GET /inbox": return inboxGate(request, env) ?? inbox(env);
       case "POST /inbox/delete": return inboxGate(request, env) ?? deleteNote(request, env);
       default: return new Response("Not found", { status: 404 });

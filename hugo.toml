@@ -1,4 +1,4 @@
-baseURL = "https://teddythewriter.github.io/teddywrites/"
+baseURL = "https://teddywrites.win/"
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = true
 theme = "teddywrites"

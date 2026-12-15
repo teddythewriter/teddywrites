@@ -1,12 +1,24 @@
 name = "teddywrites-responses"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
+workers_dev = false
+
+routes = [
+  { pattern = "responses.teddywrites.win", custom_domain = true },
+]
 
 [[d1_databases]]
 binding = "DB"
 database_name = "teddywrites-responses"
 database_id = "SET_AT_DEPLOY"
 
+[[send_email]]
+name = "EMAIL"
+
+[vars]
+NOTIFY_FROM = "notes@teddywrites.win"
+
 # Secrets (set in the Cloudflare dashboard, never committed):
 #   SALT            random string used to hash reader IPs per day
 #   INBOX_PASSWORD  password for /inbox
+#   NOTIFY_TO       address that gets an email for each new note
