@@ -1,0 +1,5 @@
+{{- with site.Params.responses.endpoint }}
+<section class="reader-responses" hidden data-endpoint="{{ . }}" aria-label="Reader responses"></section>
+{{- $script := resources.Get "js/responses.js" | minify | fingerprint }}
+<script src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" defer></script>
+{{- end }}

@@ -113,3 +113,7 @@ enableEmoji = true
   [[module.mounts]]
     source = "static/images"
     target = "assets/images"
+
+# Reader responses (reactions + private notes). Set to the Worker URL to turn on.
+# [params.responses]
+#   endpoint = ""
