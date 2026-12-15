@@ -4,6 +4,7 @@ import worker from "../src/index.js";
 import { makeD1 } from "./d1.mjs";
 
 const BASE = "https://responses.example";
+const INBOX_ORIGIN = "https://responses.teddywrites.win";
 const PAGE = "/en/sinhala/patient-zero/";
 const auth = (pw) => ({ Authorization: "Basic " + btoa("teddy:" + pw) });
 
@@ -116,7 +117,7 @@ test("inbox delete removes the note and redirects", async () => {
   const { id } = await e.DB.prepare("SELECT id FROM notes").first();
   const req = new Request(BASE + "/inbox/delete", {
     method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded", ...auth("pw") },
+    headers: { "Content-Type": "application/x-www-form-urlencoded", Origin: INBOX_ORIGIN, ...auth("pw") },
     body: `id=${id}`,
   });
   const res = await worker.fetch(req, e);
@@ -200,4 +201,101 @@ test("honeypot never emails", async () => {
 test("teddywrites.win is an allowed origin", async () => {
   const res = await worker.fetch(get(`/reactions?page=${PAGE}`, { Origin: "https://teddywrites.win" }), env());
   assert.equal(res.headers.get("Access-Control-Allow-Origin"), "https://teddywrites.win");
+});
+
+// --- /inbox hardening (security review 2026-12-15) ---
+
+const inboxGet = (pw, ip = "9.9.9.9") =>
+  new Request(BASE + "/inbox", { headers: { "CF-Connecting-IP": ip, ...(pw == null ? {} : auth(pw)) } });
+
+test("inbox locks an address out with 429 after 10 wrong passwords in a day", async () => {
+  const e = env();
+  for (let i = 0; i < 10; i++) assert.equal((await worker.fetch(inboxGet("wrong"), e)).status, 401);
+  assert.equal((await worker.fetch(inboxGet("wrong"), e)).status, 429);
+  // Locked out even with the right password, so guessing gains nothing.
+  assert.equal((await worker.fetch(inboxGet("pw"), e)).status, 429);
+  // Another address is unaffected.
+  assert.equal((await worker.fetch(inboxGet("pw", "8.8.8.8"), e)).status, 200);
+});
+
+test("inbox requests with no credentials do not count as failures", async () => {
+  const e = env();
+  for (let i = 0; i < 12; i++) assert.equal((await worker.fetch(inboxGet(null), e)).status, 401);
+  assert.equal((await worker.fetch(inboxGet("pw"), e)).status, 200);
+});
+
+test("wrong passwords on /inbox/delete count toward the lockout", async () => {
+  const e = env();
+  const del = () => new Request(BASE + "/inbox/delete", {
+    method: "POST",
+    headers: { "CF-Connecting-IP": "9.9.9.9", Origin: INBOX_ORIGIN, ...auth("wrong") },
+    body: "id=1",
+  });
+  for (let i = 0; i < 10; i++) assert.equal((await worker.fetch(del(), e)).status, 401);
+  assert.equal((await worker.fetch(inboxGet("pw"), e)).status, 429);
+});
+
+async function deleteWith(headers) {
+  const e = env();
+  await worker.fetch(post("/notes", { page: PAGE, body: "keep me" }), e);
+  const { id } = await e.DB.prepare("SELECT id FROM notes").first();
+  const res = await worker.fetch(new Request(BASE + "/inbox/delete", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", ...auth("pw"), ...headers },
+    body: `id=${id}`,
+  }), e);
+  return { res, left: await count(e, "notes") };
+}
+
+test("inbox delete refuses a foreign Origin", async () => {
+  const { res, left } = await deleteWith({ Origin: "https://evil.example" });
+  assert.equal(res.status, 403);
+  assert.equal(left, 1);
+});
+
+test("inbox delete refuses a missing Origin", async () => {
+  const { res, left } = await deleteWith({});
+  assert.equal(res.status, 403);
+  assert.equal(left, 1);
+});
+
+test("inbox delete refuses a cross-site Sec-Fetch-Site even without Origin", async () => {
+  const { res, left } = await deleteWith({ "Sec-Fetch-Site": "cross-site" });
+  assert.equal(res.status, 403);
+  assert.equal(left, 1);
+});
+
+test("inbox delete accepts the inbox's own Origin", async () => {
+  const { res, left } = await deleteWith({ Origin: INBOX_ORIGIN });
+  assert.equal(res.status, 303);
+  assert.equal(left, 0);
+});
+
+test("inbox delete accepts Sec-Fetch-Site: same-origin", async () => {
+  const { res, left } = await deleteWith({ "Sec-Fetch-Site": "same-origin" });
+  assert.equal(res.status, 303);
+  assert.equal(left, 0);
+});
+
+function assertNoFraming(res) {
+  assert.equal(res.headers.get("X-Frame-Options"), "DENY");
+  assert.equal(res.headers.get("Content-Security-Policy"), "frame-ancestors 'none'");
+}
+
+test("inbox responses forbid framing", async () => {
+  const e = env();
+  assertNoFraming(await worker.fetch(inboxGet("pw"), e));
+  assertNoFraming(await worker.fetch(inboxGet(null), e));
+  assertNoFraming(await worker.fetch(inboxGet("wrong"), e));
+  assertNoFraming(await worker.fetch(inboxGet("pw"), env({ INBOX_PASSWORD: undefined })));
+  assertNoFraming((await deleteWith({ Origin: INBOX_ORIGIN })).res);
+  assertNoFraming((await deleteWith({ Origin: "https://evil.example" })).res);
+});
+
+test("a locked-out inbox response also forbids framing", async () => {
+  const e = env();
+  for (let i = 0; i < 10; i++) await worker.fetch(inboxGet("wrong"), e);
+  const res = await worker.fetch(inboxGet("wrong"), e);
+  assert.equal(res.status, 429);
+  assertNoFraming(res);
 });

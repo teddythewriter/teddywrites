@@ -158,15 +158,46 @@ async function postNote(request, env, origin, ctx) {
   return json({ ok: true }, 200, origin);
 }
 
-function inboxGate(request, env) {
-  if (!env.INBOX_PASSWORD) return new Response("Inbox password is not set.", { status: 503 });
-  if (!checkBasicAuth(request.headers.get("Authorization"), env.INBOX_PASSWORD)) {
-    return new Response("Sign in to read notes.", {
+const INBOX_ORIGIN = "https://responses.teddywrites.win";
+const INBOX_FAILURES_PER_DAY = 10;
+
+// Inbox pages hold private notes: never let another site frame them.
+const NO_FRAMING = { "X-Frame-Options": "DENY", "Content-Security-Policy": "frame-ancestors 'none'" };
+
+function inboxResponse(body, init = {}) {
+  return new Response(body, { ...init, headers: { ...NO_FRAMING, ...init.headers } });
+}
+
+async function inboxGate(request, env) {
+  if (!env.INBOX_PASSWORD) return inboxResponse("Inbox password is not set.", { status: 503 });
+  const hash = await readerHash(request, env);
+  const row = await env.DB.prepare("SELECT failures FROM inbox_failures WHERE ip_day_hash = ?").bind(hash).first();
+  if (Number(row?.failures ?? 0) >= INBOX_FAILURES_PER_DAY) {
+    return inboxResponse("Too many wrong passwords today. Try again tomorrow.", { status: 429 });
+  }
+  const header = request.headers.get("Authorization");
+  if (!checkBasicAuth(header, env.INBOX_PASSWORD)) {
+    // A bare request is the browser asking for the login prompt, not a guess.
+    if (header) {
+      await env.DB.prepare(
+        "INSERT INTO inbox_failures (ip_day_hash, failures) VALUES (?, 1) "
+        + "ON CONFLICT (ip_day_hash) DO UPDATE SET failures = failures + 1, updated_at = CURRENT_TIMESTAMP",
+      ).bind(hash).run();
+    }
+    return inboxResponse("Sign in to read notes.", {
       status: 401,
       headers: { "WWW-Authenticate": 'Basic realm="teddywrites inbox", charset="UTF-8"' },
     });
   }
   return null;
+}
+
+// Browsers resend cached Basic credentials on cross-site form posts, so a
+// state change must come from the inbox page itself.
+function sameOriginPost(request) {
+  const origin = request.headers.get("Origin");
+  if (origin) return origin === INBOX_ORIGIN;
+  return request.headers.get("Sec-Fetch-Site") === "same-origin";
 }
 
 async function inbox(env) {
@@ -185,14 +216,15 @@ async function inbox(env) {
 article{border-top:1px solid #ddd;padding:1rem 0}.meta{color:#777;font-size:.85rem;margin:0}.body{white-space:pre-wrap}
 button{font:inherit;font-size:.8rem;background:none;border:1px solid #ccc;padding:.2rem .6rem;cursor:pointer}</style>
 <h1>Notes</h1>${items || "<p>No notes yet.</p>"}</html>`;
-  return new Response(page, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+  return inboxResponse(page, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
 async function deleteNote(request, env) {
+  if (!sameOriginPost(request)) return inboxResponse("Forbidden", { status: 403 });
   const form = await request.formData();
   const id = Number(form.get("id"));
   if (Number.isInteger(id)) await env.DB.prepare("DELETE FROM notes WHERE id = ?").bind(id).run();
-  return new Response(null, { status: 303, headers: { Location: "/inbox" } });
+  return inboxResponse(null, { status: 303, headers: { Location: "/inbox" } });
 }
 
 export default {
@@ -208,8 +240,8 @@ export default {
       case "GET /reactions": return getReactions(url, env, origin);
       case "POST /reactions": return postReaction(request, env, origin);
       case "POST /notes": return postNote(request, env, origin, ctx);
-      case "GET /inbox": return inboxGate(request, env) ?? inbox(env);
-      case "POST /inbox/delete": return inboxGate(request, env) ?? deleteNote(request, env);
+      case "GET /inbox": return (await inboxGate(request, env)) ?? inbox(env);
+      case "POST /inbox/delete": return (await inboxGate(request, env)) ?? deleteNote(request, env);
       default: return new Response("Not found", { status: 404 });
     }
   },
