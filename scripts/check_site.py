@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -57,6 +58,28 @@ def local_target(site_root: Path, page: Path, value: str) -> Path | None:
     return target.resolve()
 
 
+def check_stats_pages(site_root: Path) -> list[str]:
+    """The reader stats dashboard reads this list of entry pages."""
+    path = site_root / "en" / "stats-pages.json"
+    if not path.is_file():
+        return ["en/stats-pages.json: file is missing"]
+    try:
+        pages = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as err:
+        return [f"en/stats-pages.json: not valid JSON ({err})"]
+    if not isinstance(pages, list):
+        return ["en/stats-pages.json: expected a list"]
+    issues = []
+    keys = {"path", "title", "lang", "form"}
+    for entry in pages:
+        if not isinstance(entry, dict) or set(entry) != keys:
+            issues.append(f"en/stats-pages.json: entry has wrong keys: {entry!r}")
+    probe = [e for e in pages if isinstance(e, dict) and e.get("path") == "/en/sinhala/patient-zero/"]
+    if not probe or probe[0].get("lang") != "si" or not probe[0].get("title"):
+        issues.append("en/stats-pages.json: patient-zero missing, not 'si', or untitled")
+    return issues
+
+
 def main() -> int:
     site_root = Path(sys.argv[1] if len(sys.argv) > 1 else "public").resolve()
     if not site_root.is_dir():
@@ -71,6 +94,8 @@ def main() -> int:
         issues.append("site.webmanifest: file is missing")
     if not (site_root / "404.html").is_file():
         issues.append("404.html: file is missing at site root (GitHub Pages will show its default page)")
+
+    issues.extend(check_stats_pages(site_root))
 
     for page in site_root.rglob("*.html"):
         text = page.read_text(encoding="utf-8")
