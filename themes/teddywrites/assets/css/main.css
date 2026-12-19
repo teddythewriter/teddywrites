@@ -313,3 +313,15 @@ body.is-home { display: flex; flex-direction: column; min-height: 100vh; min-hei
 .author-note summary:hover { color: var(--accent); }
 .author-note-body { margin-top: 1rem; font-size: 17px; line-height: 1.7; color: var(--meta); }
 .author-note-body p { margin: 0 0 1em; }
+
+/* Audio reading: a quiet "Listen" line that opens a minimal player. */
+.reading-player { margin: 1rem 0 0; }
+.reading-open { padding: 0; border: 0; background: none; cursor: pointer; color: var(--meta); font-family: var(--mono); font-size: 13px; }
+.reading-open:hover, .reading-open[aria-expanded="true"] { color: var(--accent); }
+.reading-controls { display: flex; align-items: center; gap: .75rem; margin-top: .6rem; }
+.reading-controls[hidden] { display: none; }
+.reading-toggle { width: 36px; height: 36px; flex: none; }
+.reading-toggle .reading-pause-icon, .reading-player.is-playing .reading-play-icon { display: none; }
+.reading-player.is-playing .reading-pause-icon { display: inline; }
+.reading-seek { flex: 1; min-width: 0; accent-color: var(--accent); }
+.reading-left { flex: none; color: var(--meta); font-family: var(--mono); font-size: 12px; min-width: 3.5em; text-align: right; }

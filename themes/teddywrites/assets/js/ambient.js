@@ -8,12 +8,17 @@
   const level = player.querySelector('.ambient-level');
   const key = 'teddywrites-rain';
   let wanted = false;
+  // The reader's own volume. While an audio reading plays, the rain sits at a third of it.
+  let userVolume = .2;
+  let ducked = false;
+  const apply = () => { audio.volume = ducked ? userVolume / 3 : userVolume; };
   let saved = {};
   try { saved = JSON.parse(sessionStorage.getItem(key)) || {}; } catch (_) {}
-  audio.volume = Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume)) : .2;
-  volume.value = Math.round(audio.volume * 100);
+  userVolume = Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume)) : .2;
+  apply();
+  volume.value = Math.round(userVolume * 100);
   const persist = () => {
-    try { sessionStorage.setItem(key, JSON.stringify({ playing: wanted, volume: audio.volume })); } catch (_) {}
+    try { sessionStorage.setItem(key, JSON.stringify({ playing: wanted, volume: userVolume })); } catch (_) {}
   };
   const render = () => {
     const muted = Number(volume.value) === 0;
@@ -44,10 +49,12 @@
     persist();
   });
   volume.addEventListener('input', () => {
-    audio.volume = Number(volume.value) / 100;
+    userVolume = Number(volume.value) / 100;
+    apply();
     render();
     persist();
   });
+  document.addEventListener('teddywrites:duck', event => { ducked = Boolean(event.detail && event.detail.on); apply(); });
   audio.addEventListener('play', render);
   audio.addEventListener('pause', render);
   audio.addEventListener('error', () => { status.textContent = 'Rain is unavailable. Please try again later.'; render(); });
