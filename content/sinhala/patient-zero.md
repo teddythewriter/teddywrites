@@ -10,7 +10,7 @@ mood: "Weary"
 tags: ["short fiction", "mental health"]
 line: "මැරුණ මිනිස්සු නිදහස් උනාට, ඒ මිනිස්සු ගැන මතක තිබ්බ මිනිස්සු තාම නිදහස් වෙලා නෑ."
 authorNote: |
-  I wrote this in a time where I was heartbroken and facing crossroads. Back then, it felt like an ultimatum, but the more I think about it now, I feel like it was quite an easy decision. Love makes us see things differently. Ultimately, that's what love is. But I chose the path that hurt me the most back then. And I'm glad I did it.
+  I wrote this in a time where I was heartbroken and facing crossroads. Back then, it felt like an ultimatum, but the more I think about it now, I feel like it was quite an easy decision. But I chose the path that hurt me the most back then. And I'm glad I did it.
 authorNoteLanguage: en
 ---
 
