@@ -1,0 +1,6 @@
+{{- with .Params.authorNote }}
+<details class="author-note">
+  <summary>Behind this one</summary>
+  <div class="author-note-body" lang="{{ $.Params.authorNoteLanguage | default ($.Params.storyLanguage | default "en") }}">{{ . | markdownify }}</div>
+</details>
+{{- end }}

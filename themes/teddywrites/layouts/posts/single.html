@@ -22,6 +22,7 @@
     </header>
     {{ partial "story-cover.html" . }}
     <div class="prose story-prose" lang="{{ .Params.storyLanguage | default "en" }}">{{ .Content }}</div>
+    {{ partial "author-note.html" . }}
     {{ partial "series-nav.html" . }}
     {{ with .Params.tags }}<footer class="pill-row story-tags" aria-label="Themes">{{ range . }}<a class="pill" href="{{ printf "tags/%s/" (. | urlize) | relLangURL }}">{{ . }}</a>{{ end }}</footer>{{ end }}
     {{ partial "reader-responses.html" . }}

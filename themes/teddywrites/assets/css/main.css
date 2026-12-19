@@ -306,3 +306,10 @@ body.is-home { display: flex; flex-direction: column; min-height: 100vh; min-hei
 .reader-note-form .pill { align-self: flex-start; background: none; color: var(--text); font: inherit; cursor: pointer; }
 .reader-note-trap { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; }
 @media print { .reader-responses { display: none; } }
+
+/* Author's note: optional, closed by default, under the story text. */
+.author-note { margin: 2.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--rule); }
+.author-note summary { cursor: pointer; color: var(--meta); font-family: var(--mono); font-size: 13px; }
+.author-note summary:hover { color: var(--accent); }
+.author-note-body { margin-top: 1rem; font-size: 17px; line-height: 1.7; color: var(--meta); }
+.author-note-body p { margin: 0 0 1em; }
