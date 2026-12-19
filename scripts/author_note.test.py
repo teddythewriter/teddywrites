@@ -63,7 +63,7 @@ class AuthorNoteTest(unittest.TestCase):
         self.assertNotIn("Second.", self.read("en/index.html"))
 
     def test_story_without_note_has_no_note_element(self) -> None:
-        self.assertNotIn("author-note", self.read("en/sinhala/patient-zero/index.html"))
+        self.assertNotIn("author-note", self.read("en/sinhala/meet-again/index.html"))
 
 
 if __name__ == "__main__":
