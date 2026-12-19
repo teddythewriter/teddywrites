@@ -177,3 +177,25 @@ test("renderStats: percentages and comparison with the previous window", () => {
   assert.ok(html.includes("vs 50"));
   assert.ok(html.includes("Readers (estimated)"));
 });
+
+test("renderStats: inactive stories fold away; Reacted sits next to Readers", () => {
+  const html = renderStats(sample(), rangeBounds("30", "2027-01-31"));
+  const [active, folded] = html.split("<details");
+  assert.ok(folded, "has a folded section");
+  assert.ok(folded.includes("1 story with no readers or reactions"));
+  assert.ok(folded.includes(">Quiet<"));
+  assert.ok(!active.includes(">Quiet<"));
+  assert.ok(active.indexOf("<th>Readers</th><th>Reacted</th>") > 0);
+});
+
+test("buildStats: with no page list, rows fall back to the paths seen, titled by path", () => {
+  const s = buildStats({
+    pages: [],
+    readers: new Map([["/en/a/", 30], ["/", 500]]),
+    reactions: [{ page: "/en/a/", reaction: "felt", n: 3 }],
+    notes: [{ page: "/en/b/", n: 1 }],
+    prevTotals: null,
+  });
+  assert.deepEqual(s.rows.map((r) => [r.path, r.title]), [["/en/a/", "/en/a/"], ["/en/b/", "/en/b/"]]);
+  assert.equal(s.rows[0].share, 0.1);
+});

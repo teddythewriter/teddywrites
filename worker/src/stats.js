@@ -86,10 +86,18 @@ export async function fetchPages(fetchFn = fetch) {
   }
 }
 
+const isEmptyRow = (r) => !r.readers && !r.stayed && !r.felt && !r.think && !r.notes;
+
 const shareOf = (reactions, readers) =>
   readers === null || readers === undefined || readers < MIN_READERS_FOR_SHARE ? null : reactions / readers;
 
 export function buildStats({ pages, readers, reactions, notes, prevTotals }) {
+  if (!pages.length) {
+    // Page list unavailable: list what readers reacted to or wrote about, titled by path.
+    // Analytics paths are left out because they include the home and section pages.
+    const paths = [...new Set([...reactions, ...notes].map((r) => r.page))];
+    pages = paths.map((path) => ({ path, title: path, lang: path.includes("/sinhala/") ? "si" : "en", form: "" }));
+  }
   const rows = new Map(pages.map((p) => [p.path, {
     path: p.path, title: p.title, lang: p.lang,
     readers: readers ? readers.get(p.path) ?? 0 : null,
@@ -117,9 +125,8 @@ export function buildStats({ pages, readers, reactions, notes, prevTotals }) {
     lang.reacted += reacted;
     readerTotal += row.readers ?? 0;
   }
-  const isEmpty = (r) => !r.readers && !r.stayed && !r.felt && !r.think && !r.notes;
   const sorted = [...rows.values()].sort((a, b) =>
-    (isEmpty(a) - isEmpty(b))
+    (isEmptyRow(a) - isEmptyRow(b))
     || ((b.share ?? -1) - (a.share ?? -1))
     || ((b.readers ?? 0) - (a.readers ?? 0))
     || a.title.localeCompare(b.title));
@@ -147,23 +154,28 @@ export function renderStats(stats, bounds) {
     .map(([r, label]) => `<a href="?range=${r}"${r === bounds.range ? ' aria-current="page"' : ""}>${label}</a>`).join(" · ");
   const langName = { si: "Sinhala", en: "English" };
   const langLine = ["si", "en"].map((k) => `${langName[k]}: ${escapeHtml(num(languages[k].readers))} readers, ${pct(languages[k].share)} reacted`).join(" · ");
-  const body = rows.map((r) => `<tr>
+  const head = "<thead><tr><th>Story</th><th>Lang</th><th>Readers</th><th>Reacted</th><th>Stayed</th><th>Felt</th><th>Think</th><th>Notes</th></tr></thead>";
+  const table = (list) => `<div class="scroll"><table>${head}<tbody>${list.map((r) => `<tr>
       <td><a href="https://teddywrites.win${escapeHtml(r.path)}"${r.lang === "si" ? ' lang="si"' : ""}>${escapeHtml(r.title)}</a></td>
-      <td>${r.lang === "si" ? "SI" : "EN"}</td><td>${num(r.readers)}</td><td>${r.stayed}</td><td>${r.felt}</td><td>${r.think}</td><td>${r.notes}</td><td>${pct(r.share)}</td>
-    </tr>`).join("");
+      <td>${r.lang === "si" ? "SI" : "EN"}</td><td>${num(r.readers)}</td><td>${pct(r.share)}</td><td>${r.stayed}</td><td>${r.felt}</td><td>${r.think}</td><td>${r.notes}</td>
+    </tr>`).join("")}</tbody></table></div>`;
+  const active = rows.filter((r) => !isEmptyRow(r));
+  const quiet = rows.filter(isEmptyRow);
+  const folded = quiet.length
+    ? `<details><summary>${quiet.length} ${quiet.length === 1 ? "story" : "stories"} with no readers or reactions in this range</summary>${table(quiet)}</details>`
+    : "";
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Reader stats · teddywrites</title>
 <style>body{font:16px/1.6 Georgia,serif;max-width:52rem;margin:2rem auto;padding:0 1rem;color:#222}
 a{color:inherit}a[aria-current]{font-weight:bold;text-decoration:none}.muted,.vs,.label{color:#777;font-size:.85rem}.tiles{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0}
 .tile{border-top:1px solid #ddd;padding-top:.4rem;min-width:8rem}.value{font-size:1.5rem}.value.small{font-size:1rem}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:.4rem .5rem;border-top:1px solid #eee;text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left;white-space:normal}th{color:#777;font-weight:normal}</style>
+th:first-child,td:first-child{text-align:left;white-space:normal}th{color:#777;font-weight:normal}summary{cursor:pointer;color:#777;margin:1.5rem 0 .5rem}</style>
 <h1>Reader stats</h1>
 <p class="muted">${ranges} · <a href="/inbox">Notes</a></p>
 <p class="muted">${escapeHtml(bounds.start)} to ${escapeHtml(bounds.end)}</p>
 <div class="tiles">${readersTile}${tile("Reactions", num(totals.reactions), "reactions")}${tile("Notes", num(totals.notes), "notes")}${tile("Reacted", pct(totals.share))}</div>
 <p>${langLine}</p>
-<div class="scroll"><table><thead><tr><th>Story</th><th>Lang</th><th>Readers</th><th>Stayed</th><th>Felt</th><th>Think</th><th>Notes</th><th>Reacted</th></tr></thead>
-<tbody>${body || '<tr><td colspan="8">No stories found.</td></tr>'}</tbody></table></div>
+${active.length ? table(active) : "<p>No readers or reactions in this range yet.</p>"}${folded}
 <p class="muted">Reader numbers are Cloudflare estimates. Percentages appear once a story has 20 readers.</p></html>`;
 }

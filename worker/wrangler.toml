@@ -17,8 +17,10 @@ name = "EMAIL"
 
 [vars]
 NOTIFY_FROM = "notes@teddywrites.win"
+CF_ACCOUNT_ID = "3af13125fe3e1eee575dfa4e6f374c63"
 
 # Secrets (set in the Cloudflare dashboard, never committed):
 #   SALT            random string used to hash reader IPs per day
 #   INBOX_PASSWORD  password for /inbox
 #   NOTIFY_TO       address that gets an email for each new note
+#   CF_ANALYTICS_TOKEN  API token with only Account Analytics: Read (reader counts on /stats)

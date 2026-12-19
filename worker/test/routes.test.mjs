@@ -299,3 +299,82 @@ test("a locked-out inbox response also forbids framing", async () => {
   assert.equal(res.status, 429);
   assertNoFraming(res);
 });
+
+// ---- /stats ----
+
+const STATS_PAGES = [{ path: PAGE, title: "Patient Zero", lang: "si", form: "story" }];
+
+function withFetch(handler, fn) {
+  return async (t) => {
+    const original = globalThis.fetch;
+    globalThis.fetch = async (url, init) => handler(String(url), init);
+    try { await fn(t); } finally { globalThis.fetch = original; }
+  };
+}
+
+function statsFetch({ readers = null } = {}) {
+  return (url) => {
+    if (url.endsWith("/stats-pages.json")) return new Response(JSON.stringify(STATS_PAGES));
+    if (url.includes("/graphql")) {
+      const rows = readers === null ? [] : [{ count: readers, dimensions: { requestHost: "teddywrites.win", requestPath: PAGE } }];
+      return new Response(JSON.stringify({ data: { viewer: { accounts: [{ rumPageloadEventsAdaptiveGroups: rows }] } }, errors: null }));
+    }
+    return new Response("unexpected", { status: 500 });
+  };
+}
+
+async function seed(e, table, created, extra = {}) {
+  if (table === "reactions") {
+    await e.DB.prepare("INSERT INTO reactions (page, reaction, ip_day_hash, created_at) VALUES (?, ?, ?, ?)")
+      .bind(extra.page ?? PAGE, extra.reaction ?? "felt", extra.hash ?? crypto.randomUUID(), created).run();
+  } else {
+    await e.DB.prepare("INSERT INTO notes (page, body, contact, ip_day_hash, created_at) VALUES (?, ?, NULL, ?, ?)")
+      .bind(PAGE, "hi", crypto.randomUUID(), created).run();
+  }
+}
+
+test("stats needs the inbox password and counts wrong guesses", withFetch(statsFetch(), async () => {
+  const e = env();
+  let res = await worker.fetch(get("/stats"), e);
+  assert.equal(res.status, 401);
+  assert.ok(res.headers.get("WWW-Authenticate"));
+  for (let i = 0; i < 10; i++) await worker.fetch(get("/stats", { ...auth("wrong"), "CF-Connecting-IP": "9.9.9.9" }), e);
+  res = await worker.fetch(get("/stats", { ...auth("pw"), "CF-Connecting-IP": "9.9.9.9" }), e);
+  assert.equal(res.status, 429);
+}));
+
+test("stats without an analytics token still shows reactions and notes", withFetch(statsFetch(), async () => {
+  const e = env();
+  const today = new Date().toISOString().slice(0, 10);
+  await seed(e, "reactions", `${today} 10:00:00`);
+  await seed(e, "notes", `${today} 10:00:00`);
+  const res = await worker.fetch(get("/stats", auth("pw")), e);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("Content-Type"), /text\/html/);
+  assert.equal(res.headers.get("Cache-Control"), "no-store");
+  assert.equal(res.headers.get("X-Frame-Options"), "DENY");
+  const html = await res.text();
+  assert.ok(html.includes("Readers unavailable"));
+  assert.ok(html.includes("Patient Zero"));
+}));
+
+test("stats with analytics shows the share of readers who reacted", withFetch(statsFetch({ readers: 25 }), async () => {
+  const e = env({ CF_ANALYTICS_TOKEN: "tok", CF_ACCOUNT_ID: "acct" });
+  const today = new Date().toISOString().slice(0, 10);
+  for (let i = 0; i < 5; i++) await seed(e, "reactions", `${today} 10:00:00`);
+  const html = await (await worker.fetch(get("/stats", auth("pw")), e)).text();
+  assert.ok(html.includes("20%"), html);
+}));
+
+test("stats ranges filter reactions by date", withFetch(statsFetch(), async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2027-03-01T12:00:00Z") });
+  const e = env();
+  await seed(e, "reactions", "2027-01-01 10:00:00", { reaction: "think" });
+  await seed(e, "reactions", "2027-02-25 10:00:00", { reaction: "felt" });
+  const cells = async (q) => {
+    const html = await (await worker.fetch(get(`/stats${q}`, auth("pw")), e)).text();
+    return html.match(/<tbody>[\s\S]*<\/tbody>/)[0].match(/<td>(\d+|—)<\/td>/g).slice(2, 6);
+  };
+  assert.deepEqual(await cells(""), ["<td>0</td>", "<td>1</td>", "<td>0</td>", "<td>0</td>"]);
+  assert.deepEqual(await cells("?range=all"), ["<td>0</td>", "<td>1</td>", "<td>1</td>", "<td>0</td>"]);
+}));
