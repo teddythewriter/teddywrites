@@ -1,5 +1,7 @@
 // Reader responses for teddywrites: reactions, private notes and a password-protected inbox.
 
+import { rangeBounds, fetchPages, fetchReaders, buildStats, renderStats } from "./stats.js";
+
 export const REACTIONS = Object.freeze(["stayed", "felt", "think"]);
 
 const SITE = "https://teddywrites.win";
@@ -215,8 +217,37 @@ async function inbox(env) {
 <style>body{font:16px/1.6 Georgia,serif;max-width:42rem;margin:2rem auto;padding:0 1rem;color:#222}
 article{border-top:1px solid #ddd;padding:1rem 0}.meta{color:#777;font-size:.85rem;margin:0}.body{white-space:pre-wrap}
 button{font:inherit;font-size:.8rem;background:none;border:1px solid #ccc;padding:.2rem .6rem;cursor:pointer}</style>
-<h1>Notes</h1>${items || "<p>No notes yet.</p>"}</html>`;
+<h1>Notes</h1><p class="meta"><a href="/stats">Stats</a></p>${items || "<p>No notes yet.</p>"}</html>`;
   return inboxResponse(page, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
+async function stats(request, env) {
+  const url = new URL(request.url);
+  const today = new Date().toISOString().slice(0, 10);
+  const bounds = rangeBounds(url.searchParams.get("range") ?? "30", today);
+  const between = "date(created_at) BETWEEN ? AND ?";
+  const total = async (table, from, to) =>
+    Number((await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${between}`).bind(from, to).first()).n);
+  const [reactions, notes, pages, readers] = await Promise.all([
+    env.DB.prepare(`SELECT page, reaction, COUNT(*) AS n FROM reactions WHERE ${between} GROUP BY page, reaction`)
+      .bind(bounds.start, bounds.end).all().then((r) => r.results.map((x) => ({ ...x, n: Number(x.n) }))),
+    env.DB.prepare(`SELECT page, COUNT(*) AS n FROM notes WHERE ${between} GROUP BY page`)
+      .bind(bounds.start, bounds.end).all().then((r) => r.results.map((x) => ({ ...x, n: Number(x.n) }))),
+    fetchPages(),
+    fetchReaders(env, bounds.start, bounds.end),
+  ]);
+  let prevTotals = null;
+  if (bounds.prevStart) {
+    const prevReaders = await fetchReaders(env, bounds.prevStart, bounds.prevEnd);
+    const known = new Set(pages.map((p) => p.path));
+    prevTotals = {
+      readers: prevReaders ? [...prevReaders].reduce((sum, [path, n]) => sum + (known.has(path) ? n : 0), 0) : null,
+      reactions: await total("reactions", bounds.prevStart, bounds.prevEnd),
+      notes: await total("notes", bounds.prevStart, bounds.prevEnd),
+    };
+  }
+  const html = renderStats(buildStats({ pages, readers, reactions, notes, prevTotals }), bounds);
+  return inboxResponse(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
 async function deleteNote(request, env) {
@@ -241,6 +272,7 @@ export default {
       case "POST /reactions": return postReaction(request, env, origin);
       case "POST /notes": return postNote(request, env, origin, ctx);
       case "GET /inbox": return (await inboxGate(request, env)) ?? inbox(env);
+      case "GET /stats": return (await inboxGate(request, env)) ?? stats(request, env);
       case "POST /inbox/delete": return (await inboxGate(request, env)) ?? deleteNote(request, env);
       default: return new Response("Not found", { status: 404 });
     }

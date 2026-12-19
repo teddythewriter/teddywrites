@@ -117,3 +117,13 @@ enableEmoji = true
 # Reader responses (reactions + private notes). Remove this block to turn it off.
 [params.responses]
   endpoint = "https://responses.teddywrites.win"
+
+# A list of entry pages for the private reader stats dashboard (responses.teddywrites.win/stats).
+[outputFormats.stats]
+  mediaType = "application/json"
+  baseName = "stats-pages"
+  isPlainText = true
+  notAlternative = true
+
+[outputs]
+  home = ["html", "rss", "stats"]

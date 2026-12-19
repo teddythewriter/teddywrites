@@ -1,0 +1,9 @@
+{{- $pages := slice -}}
+{{- range where site.RegularPages "Type" "posts" -}}
+  {{- $pages = $pages | append (dict
+      "path" .RelPermalink
+      "title" .Title
+      "lang" (cond (eq .Params.storyLanguage "si") "si" "en")
+      "form" (.Params.form | default "")) -}}
+{{- end -}}
+{{- $pages | jsonify -}}
