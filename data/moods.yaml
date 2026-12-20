@@ -1,0 +1,23 @@
+# Mood families for the "What are you in the mood for?" page (/en/moods/).
+# Every story's `mood` must appear in exactly one family; scripts/moods.test.py checks it.
+families:
+  - slug: something-you-miss
+    name: Something you miss
+    line: For when you're looking back.
+    moods: [Wistful, Tender, Quiet, Hopeful]
+  - slug: heavy-nights
+    name: Heavy nights
+    line: When you don't need cheering up.
+    moods: [Weary, Aching, Hollow, Bleak]
+  - slug: cant-sit-still
+    name: Can't sit still
+    line: Nerves, waiting, the hour before.
+    moods: [Restless, Uneasy, Tense]
+  - slug: still-stings
+    name: Still stings
+    line: Anger that hasn't settled yet.
+    moods: [Raw, Bitter, Defiant]
+  - slug: off-kilter
+    name: Off-kilter
+    line: Strange, haunted, a little sideways.
+    moods: [Strange, Haunted, Wry, Playful]
