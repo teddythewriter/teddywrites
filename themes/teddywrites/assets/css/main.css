@@ -241,7 +241,7 @@ body.is-home { display: flex; flex-direction: column; min-height: 100vh; min-hei
 .archive-item > a span { font-size: 20px; font-weight: 500; line-height: 1.35; }
 .archive-item time, .archive-item small { flex-shrink: 0; color: var(--meta); font-family: var(--mono); font-size: 12px; }
 .archive-item p { max-width: 60ch; margin: 4px 0 0; color: var(--meta); font-size: 16px; }
-.archive-item .entry-meta { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 6px; font-family: var(--mono); font-size: 12px; }
+.archive-item .entry-meta, .mood-entries .entry-meta { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 6px; font-family: var(--mono); font-size: 12px; }
 .entry-meta span:not(:first-child)::before { content: "·"; margin-right: 10px; color: var(--rule-strong); }
 .error-page h1 { font-size: clamp(72px, 18vw, 140px); line-height: 1; }
 .site-footer { background: var(--band); border-top: 1px solid var(--rule); }
@@ -325,3 +325,18 @@ body.is-home { display: flex; flex-direction: column; min-height: 100vh; min-hei
 .reading-player.is-playing .reading-pause-icon { display: inline; }
 .reading-seek { flex: 1; min-width: 0; accent-color: var(--accent); }
 .reading-left { flex: none; color: var(--meta); font-family: var(--mono); font-size: 12px; min-width: 3.5em; text-align: right; }
+
+/* Browse by mood */
+.mood-jump { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: 0 0 2.5rem; font-family: var(--mono); font-size: 13px; }
+.mood-jump a { color: var(--meta); }
+.mood-jump a:hover { color: var(--accent); }
+.mood-family { padding-top: 2rem; margin-top: 2rem; border-top: 1px solid var(--rule); scroll-margin-top: 1.5rem; }
+.mood-family h2 { margin: 0; }
+.mood-family-line { margin: .35rem 0 .2rem; font-style: italic; }
+.mood-family-moods { margin: 0 0 1.25rem; color: var(--meta); font-family: var(--mono); font-size: 12px; }
+.mood-entries { list-style: none; margin: 0; padding: 0; }
+.mood-entries li { padding: .9rem 0; border-top: 1px dashed var(--rule); }
+.mood-entry-title { font-size: 1.1rem; }
+.mood-entry-line { margin: .3rem 0 0; color: var(--meta); font-style: italic; }
+.mood-entry-line[lang="si"] { font-style: normal; }
+.archive-mood-link { margin: -.5rem 0 1.25rem; font-family: var(--mono); font-size: 13px; }

@@ -3,6 +3,7 @@
 <main id="main-content" class="site-main page-shell archive-page">
   <div class="list-column">
   <header class="page-header"><p class="marked-label">{{ if $si }}Sinhala stories and fragments{{ else }}The full archive{{ end }}</p><h1{{ if $si }} lang="si"{{ end }}>{{ .Title }}</h1>{{ with .Content }}<div class="page-deck"{{ if $si }} lang="si"{{ end }}>{{ . }}</div>{{ end }}</header>
+  {{ if eq .Section "posts" }}<p class="archive-mood-link"><a href="{{ "moods/" | relLangURL }}">Or choose by mood →</a></p>{{ end }}
   {{ if eq .Section "posts" }}<div class="archive-filter"><label for="post-filter">Find an entry</label><input id="post-filter" type="search" placeholder="Search titles and themes…" autocomplete="off"><p id="post-filter-status" aria-live="polite"></p></div>{{ end }}
   {{ partial "entry-list.html" (dict "pages" .Pages "lang" (cond $si "si" "")) }}
   </div>

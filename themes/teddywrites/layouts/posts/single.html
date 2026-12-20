@@ -17,7 +17,7 @@
       <h1>{{ .Title }}</h1>
       {{- end }}
       {{ with .Description }}<p class="page-deck"{{ with $.Params.storyLanguage }} lang="{{ . }}"{{ end }}>{{ . }}</p>{{ end }}
-      <p class="story-meta"><span>By <a href="{{ "about/" | relLangURL }}">{{ .Params.author | default .Site.Params.author.name }}</a></span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time><span>About {{ .ReadingTime }} min</span>{{ with .Params.mood }}<span>{{ . }}</span>{{ end }}</p>
+      <p class="story-meta"><span>By <a href="{{ "about/" | relLangURL }}">{{ .Params.author | default .Site.Params.author.name }}</a></span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time><span>About {{ .ReadingTime }} min</span>{{ with .Params.mood }}{{ $mood := . }}{{ $slug := "" }}{{ range site.Data.moods.families }}{{ if in .moods $mood }}{{ $slug = .slug }}{{ end }}{{ end }}<span>{{ if $slug }}<a href="{{ printf "moods/#%s" $slug | relLangURL }}" title="More stories that feel like this">{{ $mood }}</a>{{ else }}{{ $mood }}{{ end }}</span>{{ end }}</p>
       {{ partial "reading-player.html" . }}
       {{ with .Params.contentWarnings }}<aside class="content-note"><strong>Content note</strong><span>{{ delimit . ", " }}.</span></aside>{{ end }}
     </header>

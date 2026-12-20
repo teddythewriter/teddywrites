@@ -1,0 +1,29 @@
+{{ define "main" }}
+{{- $entries := where site.RegularPages "Type" "posts" }}
+<main id="main-content" class="site-main page-shell archive-page mood-page">
+  <div class="list-column">
+  <header class="page-header"><p class="marked-label">Browse by mood</p><h1>{{ .Title }}</h1>{{ with .Content }}<div class="page-deck">{{ . }}</div>{{ end }}</header>
+  <nav class="mood-jump" aria-label="Mood families">
+    {{- range site.Data.moods.families }}<a href="#{{ .slug }}">{{ .name }}</a>{{ end }}
+  </nav>
+  {{- range site.Data.moods.families }}
+  {{- $pages := where $entries "Params.mood" "in" .moods }}
+  <section class="mood-family" id="{{ .slug }}" aria-labelledby="{{ .slug }}-title">
+    <h2 id="{{ .slug }}-title">{{ .name }}</h2>
+    <p class="mood-family-line">{{ .line }}</p>
+    <p class="mood-family-moods" lang="en">{{ delimit .moods " · " }} · {{ len $pages }} {{ if eq (len $pages) 1 }}piece{{ else }}pieces{{ end }}</p>
+    <ul class="mood-entries">
+      {{- range $pages.ByDate.Reverse }}
+      {{- $lang := .Params.storyLanguage | default "en" }}
+      <li>
+        <a class="mood-entry-title" href="{{ .RelPermalink }}"{{ if eq $lang "si" }} lang="si"{{ end }}>{{ .Title }}</a>
+        {{- with .Params.line }}<p class="mood-entry-line" lang="{{ $lang }}">{{ . }}</p>{{ end }}
+        <p class="entry-meta" lang="en"><span>{{ .Params.mood }}</span>{{ if eq $lang "si" }}<span>සිංහල</span>{{ end }}<span>{{ .ReadingTime }} min read</span></p>
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+  </div>
+</main>
+{{ end }}
