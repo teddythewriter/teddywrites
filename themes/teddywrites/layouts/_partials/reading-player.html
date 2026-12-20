@@ -1,0 +1,19 @@
+{{- with .Params.reading }}
+{{- $seconds := $.Params.readingSeconds | default 0 }}
+{{- $minutes := math.Max 1 (math.Ceil (div (float $seconds) 60)) }}
+<div class="reading-player" data-seconds="{{ $seconds }}">
+  <button type="button" class="reading-open" aria-expanded="false" aria-controls="reading-controls">Listen · {{ int $minutes }} min</button>
+  <div class="reading-controls" id="reading-controls" hidden>
+    <button type="button" class="icon-button reading-toggle" aria-pressed="false" aria-label="Play reading" title="Play reading">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path class="reading-play-icon" d="M8 5v14l11-7z"></path><path class="reading-pause-icon" d="M7 5h4v14H7zM13 5h4v14h-4z"></path></svg>
+    </button>
+    <label class="sr-only" for="reading-seek">Reading position</label>
+    <input class="reading-seek" id="reading-seek" type="range" min="0" max="1000" value="0" step="1">
+    <span class="reading-left" aria-hidden="true"></span>
+    <span class="sr-only" role="status"></span>
+  </div>
+  <audio preload="none" src="{{ . | relURL }}"></audio>
+</div>
+{{- $js := resources.Get "js/reading.js" | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+{{- end }}
